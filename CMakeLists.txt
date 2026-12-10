@@ -300,7 +300,24 @@ if(NOT WIN32
 	else() # arm64
 		set(CONTAINER_HASH "3971b047c95d656eb4dd420385ba7a7035f0b3c3d874301dca66a241403c92e7")
 	endif()
-	include(container_plugin)
+	set(FALCO_CONTAINER_PLUGIN
+		""
+		CACHE FILEPATH "Path to a locally built container plugin (skip downloading the prebuilt plugin)"
+	)
+	if(NOT "${FALCO_CONTAINER_PLUGIN}" STREQUAL "")
+		get_filename_component(_local_container_plugin "${FALCO_CONTAINER_PLUGIN}" ABSOLUTE)
+		if(NOT EXISTS "${_local_container_plugin}" OR IS_DIRECTORY "${_local_container_plugin}")
+			message(
+				FATAL_ERROR
+				"FALCO_CONTAINER_PLUGIN must point to an existing file: '${_local_container_plugin}'"
+			)
+		endif()
+		set(CONTAINER_LIBRARY "${CMAKE_CURRENT_BINARY_DIR}/local-container-plugin/libcontainer.so")
+		configure_file("${_local_container_plugin}" "${CONTAINER_LIBRARY}" COPYONLY)
+		add_custom_target(container_plugin)
+	else()
+		include(container_plugin)
+	endif()
 
 	# Generate a binary_dir/falco.yaml that automatically enables the plugin to be used for local
 	# testing.
@@ -314,7 +331,7 @@ if(NOT WIN32
 				${CMAKE_BINARY_DIR}/falco.yaml
 		DEPENDS container_plugin
 	)
-	# Let `make falco` also download container plugin
+	# Let `make falco` also prepare the container plugin
 	add_dependencies(falco container)
 
 	# Install the plugin
