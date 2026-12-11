@@ -302,14 +302,15 @@ if(NOT WIN32
 	endif()
 	set(FALCO_CONTAINER_PLUGIN
 		""
-		CACHE FILEPATH "Path to a locally built container plugin (skip downloading the prebuilt plugin)"
+		CACHE FILEPATH
+			  "Path to a locally built container plugin (skip downloading the prebuilt plugin)"
 	)
 	if(NOT "${FALCO_CONTAINER_PLUGIN}" STREQUAL "")
 		get_filename_component(_local_container_plugin "${FALCO_CONTAINER_PLUGIN}" ABSOLUTE)
 		if(NOT EXISTS "${_local_container_plugin}" OR IS_DIRECTORY "${_local_container_plugin}")
 			message(
 				FATAL_ERROR
-				"FALCO_CONTAINER_PLUGIN must point to an existing file: '${_local_container_plugin}'"
+					"FALCO_CONTAINER_PLUGIN must point to an existing file: '${_local_container_plugin}'"
 			)
 		endif()
 		set(CONTAINER_LIBRARY "${CMAKE_CURRENT_BINARY_DIR}/local-container-plugin/libcontainer.so")
